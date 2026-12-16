@@ -138,17 +138,14 @@ function renderFiles(files, data) {
  * @param {string} namespace
  * @param {string} release
  */
-function deleteCmd(helm, namespace, release) {
-  if (helm === "helm3") {
-    return ["delete", "-n", namespace, release];
-  }
-  return ["delete", "--purge", release];
+function deleteCmd(namespace, release) {
+  return ["delete", "-n", namespace, release];
 }
 
 /*
  * Optionally add a helm repository
  */
-async function addRepo(helm) {
+async function addRepo() {
   const repo = getInput("repo");
   const repoAlias = getInput("repo-alias");
   const repoUsername = getInput("repo-username");
@@ -176,8 +173,8 @@ async function addRepo(helm) {
     if (repoUsername) args.push(`--username=${repoUsername}`);
     if (repoPassword) args.push(`--password=${repoPassword}`);
 
-    await exec.exec(helm, args);
-    await exec.exec(helm, ["repo", "update"])
+    await exec.exec('helm3', args);
+    await exec.exec('helm3', ["repo", "update"])
   }
 
   return Promise.resolve()
@@ -186,7 +183,7 @@ async function addRepo(helm) {
 /*
  * Deploy the release
  */
-async function deploy(helm) {
+async function deploy() {
   const context = github.context;
 
   const track = getInput("track") || "stable";
@@ -266,19 +263,19 @@ async function deploy(helm) {
   // Remove the canary deployment before continuing.
   if (removeCanary) {
     core.debug(`removing canary ${appName}-canary`);
-    await exec.exec(helm, deleteCmd(helm, namespace, `${appName}-canary`), {
+    await exec.exec('helm3', deleteCmd(helm, namespace, `${appName}-canary`), {
       ignoreReturnCode: true
     });
   }
 
   // Actually execute the deployment here.
   if (task === "remove") {
-    return exec.exec(helm, deleteCmd(helm, namespace, release), {
+    return exec.exec('helm3', deleteCmd(helm, namespace, release), {
       ignoreReturnCode: true
     });
   }
 
-  return exec.exec(helm, args);
+  return exec.exec('helm3', args);
 }
 
 /**
@@ -293,18 +290,15 @@ async function run() {
     process.env.XDG_DATA_HOME = "/root/.helm/"
     process.env.XDG_CACHE_HOME = "/root/.helm/"
     process.env.XDG_CONFIG_HOME = "/root/.helm/"
-  
+
     // Setup necessary files.
     if (process.env.KUBECONFIG_FILE) {
       process.env.KUBECONFIG = "./kubeconfig.yml";
       await writeFile(process.env.KUBECONFIG, process.env.KUBECONFIG_FILE);
     }
-    
-    const helm = getInput("helm") || "helm3";
-    core.debug(`param: helm = "${helm}"`);
 
     for(const command of commands) {
-      await command(helm);
+      await command();
     }
 
     await status("success");

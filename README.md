@@ -31,7 +31,6 @@ payload if the action was triggered by a deployment.
   JSON encoded array or a string.
 - `secrets`: Secret variables to include in value file interpolation. Expects a
   JSON encoded map.
-- `helm`: Helm binary to execute, one of: [`helm`, `helm3`].
 - `version`: Version of the app, usually commit sha works here.
 - `timeout`: specify a timeout for helm deployment
 - `repo`: Helm chart repository to be added.
@@ -46,8 +45,7 @@ action will execute a `helm delete $service`
 
 #### Versions
 
-- `helm`: v2.17.0
-- `helm3`: v3.8.1
+- `helm3`: v4.3.3
 
 ### Environment
 
@@ -191,4 +189,3 @@ jobs:
       env:
         KUBECONFIG_FILE: '${{ secrets.KUBECONFIG }}'
 ```
-
