@@ -1,4 +1,4 @@
-apk add --no-cache ca-certificates jq curl bash nodejs aws-cli
+apk add --no-cache ca-certificates jq curl bash nodejs npm aws-cli
 
 helm_amd() {
   # Install helm version 3:
@@ -22,3 +22,5 @@ if [ "$ARCH" == "aarch64" ]; then
 else
   helm_amd
 fi
+
+npm ci

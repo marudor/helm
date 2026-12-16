@@ -1,9 +1,9 @@
-const core = require("@actions/core");
-const github = require("@actions/github");
-const exec = require("@actions/exec");
-const fs = require("fs");
-const util = require("util");
-const Mustache = require("mustache");
+import * as core from '@actions/core';
+import * as github from '@actions/github';
+import * as exec from '@actions/exec';
+import fs from 'fs';
+import util from 'util';
+import Mustache from 'mustache';
 
 const writeFile = util.promisify(fs.writeFile);
 const readFile = util.promisify(fs.readFile);
@@ -134,7 +134,6 @@ function renderFiles(files, data) {
 /**
  * Makes a delete command for compatibility between helm 2 and 3.
  *
- * @param {string} helm
  * @param {string} namespace
  * @param {string} release
  */
@@ -263,14 +262,14 @@ async function deploy() {
   // Remove the canary deployment before continuing.
   if (removeCanary) {
     core.debug(`removing canary ${appName}-canary`);
-    await exec.exec('helm3', deleteCmd(helm, namespace, `${appName}-canary`), {
+    await exec.exec('helm3', deleteCmd(namespace, `${appName}-canary`), {
       ignoreReturnCode: true
     });
   }
 
   // Actually execute the deployment here.
   if (task === "remove") {
-    return exec.exec('helm3', deleteCmd(helm, namespace, release), {
+    return exec.exec('helm3', deleteCmd(namespace, release), {
       ignoreReturnCode: true
     });
   }
@@ -297,7 +296,7 @@ async function run() {
       await writeFile(process.env.KUBECONFIG, process.env.KUBECONFIG_FILE);
     }
 
-    for(const command of commands) {
+    for (const command of commands) {
       await command();
     }
 

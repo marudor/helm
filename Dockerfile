@@ -1,5 +1,7 @@
 FROM alpine:3.25
 
+WORKDIR /usr/src
+
 ENV BASE_URL="https://get.helm.sh"
 
 ENV HELM_3_FILE_AMD="helm-v4.3.3-linux-amd64.tar.gz"

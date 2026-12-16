@@ -1,8 +1,9 @@
 {
   "name": "status",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "main": "index.js",
   "license": "MIT",
+  "type": "module",
   "homepage": "https://github.com/deliverybot/helm",
   "author": {
     "name": "deliverybot",
